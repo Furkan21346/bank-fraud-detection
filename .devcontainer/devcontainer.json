@@ -1,0 +1,45 @@
+{
+  "name": "Bank Fraud Detection (Java 17 + Flink + Kafka)",
+  "image": "mcr.microsoft.com/devcontainers/java:17-bookworm",
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "8gb"
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "none",
+      "installMaven": true,
+      "installGradle": false
+    },
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {}
+  },
+  "forwardPorts": [8085, 8080, 9092],
+  "portsAttributes": {
+    "8085": {
+      "label": "Kafka UI",
+      "onAutoForward": "openBrowserOnce"
+    },
+    "8080": {
+      "label": "Spring Boot API",
+      "onAutoForward": "notify"
+    },
+    "9092": {
+      "label": "Kafka Broker",
+      "onAutoForward": "silent"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-java-pack",
+        "vmware.vscode-boot-dev-pack",
+        "ms-azuretools.vscode-docker"
+      ],
+      "settings": {
+        "java.configuration.updateBuildConfiguration": "automatic",
+        "maven.executable.path": "mvn"
+      }
+    }
+  },
+  "postCreateCommand": "java -version && mvn -version && docker compose version"
+}
