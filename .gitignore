@@ -1,0 +1,30 @@
+# Maven derleme ciktilari (mvn clean install ile yeniden uretilir)
+target/
+**/target/
+
+# Java derleme, paket ve hata loglari
+*.class
+*.jar
+*.war
+*.ear
+*.log
+hs_err_pid*
+
+# IDE ve editor kisisel ayarlari (VS Code & IntelliJ)
+.vscode/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+
+# Isletim sistemi artiklari
+.DS_Store
+Thumbs.db
+
+# Buyuk veri setleri (GitHub 100 MB sinirina takilmamak icin)
+*.csv
+!sample_transactions.csv
+
+# Ileride eklenecek gizli degiskenler (veritabani sifresi vb.)
+.env
