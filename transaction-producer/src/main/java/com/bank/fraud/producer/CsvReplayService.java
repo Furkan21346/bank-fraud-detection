@@ -53,7 +53,7 @@ public class CsvReplayService {
 
     public boolean startReplay(Long customDelayMs, Integer customLimit) {
         if (!running.compareAndSet(false, true)) {
-            return false; // Zaten calisan bir akis varsa ikinciyi baslatma
+            return false; // If already a running stream dont start new one
         }
 
         long delayMs = (customDelayMs != null && customDelayMs >= 0) ? customDelayMs : defaultDelayMs;
