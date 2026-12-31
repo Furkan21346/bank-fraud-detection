@@ -31,3 +31,4 @@ services:
       KAFKA_CLUSTERS_0_NAME: bank-local
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
       JAVA_OPTS: "-Xmx256M"
+      KAFKA_LOG_MESSAGE_TIMESTAMP_TYPE: LogAppendTime
