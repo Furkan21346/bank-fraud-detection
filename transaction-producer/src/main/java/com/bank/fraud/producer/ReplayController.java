@@ -34,7 +34,7 @@ public class ReplayController {
 
         return ResponseEntity.ok(Map.of(
                 "status", "STARTED",
-                "message", "Sparkov islem akisi Kafka'ya gonderilmeye baslandi."
+                "message", "Sparkov transaction stream has started publishing to Kafka."
         ));
     }
 

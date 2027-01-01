@@ -22,7 +22,7 @@ public class FraudAlertSerializationSchema implements SerializationSchema<FraudA
         try {
             return objectMapper.writeValueAsBytes(alert);
         } catch (JsonProcessingException e) {
-            throw new IllegalStateException("FraudAlert JSON'a donusturulemedi: " + alert, e);
+            throw new IllegalStateException("Failed to serialize FraudAlert to JSON: " + alert, e);
         }
     }
 }

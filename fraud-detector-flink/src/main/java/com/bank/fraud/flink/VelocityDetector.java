@@ -1,6 +1,6 @@
 package com.bank.fraud.flink;
 
-import com.bank.fraud.model.FraudAlert; 
+import com.bank.fraud.model.FraudAlert;
 import com.bank.fraud.model.TransactionEvent;
 import org.apache.flink.api.common.functions.OpenContext;
 import org.apache.flink.api.common.state.ListState;
@@ -16,7 +16,7 @@ public class VelocityDetector extends KeyedProcessFunction<String, TransactionEv
     private final int maxTransactions;
     private final long windowSizeMs;
 
-    // Her kredi karti (ccNum) icin ayri tutulan islem zamanlari listesi (Keyed State)
+    // Keyed state holding recent transaction timestamps separately for each credit card (ccNum)
     private transient ListState<Long> recentTimestampsState;
 
     public VelocityDetector(int maxTransactions, long windowSizeMs) {
@@ -44,7 +44,7 @@ public class VelocityDetector extends KeyedProcessFunction<String, TransactionEv
         long currentEventTime = tx.getEventTimeMs();
         long windowStart = currentEventTime - windowSizeMs;
 
-        // 1. Bu kartin defterindeki eski kayitlari oku, yalnizca pencere icinde kalanlari tut
+        // 1. Read stored timestamps for this card and keep only those within the active window
         List<Long> activeTimestamps = new ArrayList<>();
         Iterable<Long> storedTimestamps = recentTimestampsState.get();
         if (storedTimestamps != null) {
@@ -55,14 +55,14 @@ public class VelocityDetector extends KeyedProcessFunction<String, TransactionEv
             }
         }
 
-        // 2. Yeni gelen islemin saatini ekle ve kartin hafizasini guncelle
+        // 2. Append the incoming transaction timestamp and update state
         activeTimestamps.add(currentEventTime);
         recentTimestampsState.update(activeTimestamps);
 
-        // 3. Bu kart bir daha hic kullanilmazsa hafizayi temizlemek icin zamanlayici kur
+        // 3. Register an event-time timer to clean up state if the card goes inactive
         ctx.timerService().registerEventTimeTimer(currentEventTime + windowSizeMs);
 
-        // 4. Pencere icindeki islem sayisi esigi astiysa (ornegin > 3 ise 4. islemde) alarm uret
+        // 4. Emit an alert if the transaction count within the window exceeds the threshold
         if (activeTimestamps.size() > maxTransactions) {
             long windowMinutes = Math.max(1, windowSizeMs / 60_000);
             FraudAlert alert = new FraudAlert(
@@ -71,8 +71,8 @@ public class VelocityDetector extends KeyedProcessFunction<String, TransactionEv
                     tx.getAmount(),
                     tx.getMerchant(),
                     "VELOCITY",
-                    "Ayni kartla son " + windowMinutes + " dakika icinde "
-                            + activeTimestamps.size() + " islem yapildi (esik: " + maxTransactions + ")",
+                    "Card performed " + activeTimestamps.size() + " transactions within the last "
+                            + windowMinutes + " minute(s) (threshold: " + maxTransactions + ")",
                     currentEventTime,
                     System.currentTimeMillis(),
                     tx.isActualFraud()
@@ -99,7 +99,7 @@ public class VelocityDetector extends KeyedProcessFunction<String, TransactionEv
             }
         }
 
-        // Pencere icinde aktif islem kalmadiysa kartin state kaydini tamamen temizle
+        // Clear state completely if no active transactions remain in the window
         if (remaining.isEmpty()) {
             recentTimestampsState.clear();
         } else {

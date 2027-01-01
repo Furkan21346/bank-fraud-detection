@@ -28,7 +28,7 @@ public class HighAmountDetector implements FlatMapFunction<TransactionEvent, Fra
                     tx.getAmount(),
                     tx.getMerchant(),
                     "HIGH_AMOUNT",
-                    "Islem tutari guvenlik esigini (" + threshold + ") asti: " + tx.getAmount(),
+                    "Transaction amount exceeded security threshold (" + threshold + "): " + tx.getAmount(),
                     tx.getEventTimeMs(),
                     System.currentTimeMillis(),
                     tx.isActualFraud()

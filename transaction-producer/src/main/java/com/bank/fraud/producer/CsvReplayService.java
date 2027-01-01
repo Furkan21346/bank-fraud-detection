@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
+
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.math.BigDecimal;
@@ -53,7 +54,7 @@ public class CsvReplayService {
 
     public boolean startReplay(Long customDelayMs, Integer customLimit) {
         if (!running.compareAndSet(false, true)) {
-            return false; // If already a running stream dont start new one
+            return false; // Do not start a second stream if one is already running
         }
 
         long delayMs = (customDelayMs != null && customDelayMs >= 0) ? customDelayMs : defaultDelayMs;
@@ -77,7 +78,7 @@ public class CsvReplayService {
     }
 
     private void streamCsvToKafka(long delayMs, int limit) {
-        log.info("Sparkov CSV  Stream is starting: file={}, delayMs={}, limit={}", csvPath, delayMs, limit);
+        log.info("Starting Sparkov CSV stream: file={}, delayMs={}, limit={}", csvPath, delayMs, limit);
 
         CSVFormat csvFormat = CSVFormat.DEFAULT.builder()
                 .setHeader()
@@ -98,12 +99,12 @@ public class CsvReplayService {
 
                 TransactionEvent event = mapRecordToEvent(record);
 
-                //  We are giving ccNum(Credit Card Number) as a message key so that same card goes to same partition
+                // Use ccNum as the Kafka message key so transactions for the same card stay ordered in one partition
                 kafkaTemplate.send(topicName, event.getCcNum(), event);
 
                 long current = sentCount.incrementAndGet();
                 if (current % 100 == 0) {
-                    log.info("{} transaction sent to the Kafka. Last Transaction: Card={}, Amount={}",
+                    log.info("Sent {} transactions to Kafka. Latest: card={}, amount={}",
                             current, event.getCcNum(), event.getAmount());
                 }
 
@@ -113,12 +114,12 @@ public class CsvReplayService {
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            log.warn("Stream thread has been stopped.");
+            log.warn("Replay thread interrupted.");
         } catch (Exception e) {
-            log.error("AN ERROR OCCURRED During the Csv Read or Kafka transmission", e);
+            log.error("Error occurred while reading CSV or publishing to Kafka", e);
         } finally {
             running.set(false);
-            log.info("Stream Completed/Stop. Total Sent Transaction: {}", sentCount.get());
+            log.info("Replay finished/stopped. Total transactions sent: {}", sentCount.get());
         }
     }
 

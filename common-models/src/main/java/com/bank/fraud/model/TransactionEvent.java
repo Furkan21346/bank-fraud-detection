@@ -13,7 +13,7 @@ public class TransactionEvent {
     private double merchLong;
     private boolean actualFraud;
 
-    //Required empty Constructor for  Flink PojoSerializer and Jackson JSON to read
+   // Required no-args constructor for Flink PojoSerializer and Jackson deserialization
     public TransactionEvent() {
     }
 
