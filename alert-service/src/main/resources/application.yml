@@ -1,0 +1,23 @@
+# Port configuration (8080 is already used by transaction-producer)
+server:
+  port: 8081
+
+spring:
+  application:
+    name: alert-service
+
+  # PostgreSQL database connection settings matching docker-compose.yml
+  datasource:
+    url: jdbc:postgresql://localhost:5432/fraud_db
+    username: fraud_user
+    password: fraud_password
+    driver-class-name: org.postgresql.Driver
+
+  # JPA and Hibernate settings for automatic table management
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
