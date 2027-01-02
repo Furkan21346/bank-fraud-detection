@@ -21,3 +21,21 @@ spring:
     properties:
       hibernate:
         format_sql: true
+
+  # Kafka consumer settings to read alerts produced by Apache Flink
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: alert-service-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.bank.fraud.model"
+        spring.json.value.default.type: "com.bank.fraud.model.FraudAlert"
+        spring.json.use.type.headers: false
+
+# Custom application property for the Kafka topic name
+app:
+  kafka:
+    topic: fraud-alerts
