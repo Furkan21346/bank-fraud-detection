@@ -13,6 +13,7 @@
         <module>common-models</module>
         <module>transaction-producer</module>
         <module>fraud-detector-flink</module>
+        <module>alert-service</module>
     </modules>
 
     <properties>

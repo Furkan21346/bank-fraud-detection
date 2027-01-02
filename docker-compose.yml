@@ -32,3 +32,16 @@ services:
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
       JAVA_OPTS: "-Xmx256M"
       KAFKA_LOG_MESSAGE_TIMESTAMP_TYPE: LogAppendTime
+  postgres:
+    image: postgres:16-alpine
+    container_name: bank-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: fraud_db
+      POSTGRES_USER: fraud_user
+      POSTGRES_PASSWORD: fraud_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+volumes:
+  postgres_data:
